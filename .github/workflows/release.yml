@@ -18,10 +18,14 @@ permissions:
 
 jobs:
   build-mac:
-    runs-on: macos-15          # Apple Silicon (arm64)
+    # Intel runner (Apple Silicon runners are often capacity-limited);
+    # BUILD_ARCH makes it package the Apple Silicon (arm64) app anyway.
+    runs-on: macos-15-intel
+    timeout-minutes: 30
     env:
       TAG: ${{ inputs.tag || github.event.release.tag_name }}
       GH_TOKEN: ${{ github.token }}
+      BUILD_ARCH: arm64
     steps:
       - uses: actions/checkout@v4
 

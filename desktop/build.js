@@ -22,7 +22,8 @@ const RELEASE = process.argv.includes('--release');
 const OUT = RELEASE ? path.join(PROJECT, 'dist', 'release') : path.join(PROJECT, 'dist');
 const APP = path.join(OUT, 'Caption Studio.app');
 const VERSION = require('./package.json').version;
-const ARCH = process.arch;
+// BUILD_ARCH=arm64 builds the Apple Silicon app on any Mac (CI uses Intel runners)
+const ARCH = process.env.BUILD_ARCH || process.arch;
 
 function icns() {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cs-icon-'));
