@@ -1,7 +1,9 @@
 # Builds the Mac app on GitHub and attaches the .dmg and .zip to a release.
 #
-# Run it from the Actions tab ("Build release" → Run workflow) with the tag of
-# a release (draft or published), e.g. v1.0.0. Publishing a release also runs it.
+# How to release: create a draft release (e.g. v1.1.0), run this workflow from
+# the Actions tab ("Build release" → Run workflow) with that tag, test the
+# files it attaches, then publish the draft. It only runs when started by hand,
+# so the tested files are the ones that get published.
 name: Build release
 
 on:
@@ -10,8 +12,6 @@ on:
       tag:
         description: Release tag to attach the files to (e.g. v1.0.0)
         required: true
-  release:
-    types: [published]
 
 permissions:
   contents: write
@@ -23,7 +23,7 @@ jobs:
     runs-on: macos-15-intel
     timeout-minutes: 30
     env:
-      TAG: ${{ inputs.tag || github.event.release.tag_name }}
+      TAG: ${{ inputs.tag }}
       GH_TOKEN: ${{ github.token }}
       BUILD_ARCH: arm64
     steps:
