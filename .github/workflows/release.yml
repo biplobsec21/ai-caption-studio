@@ -1,0 +1,47 @@
+# Builds the Mac app on GitHub and attaches the .dmg and .zip to a release.
+#
+# Run it from the Actions tab ("Build release" → Run workflow) with the tag of
+# a release (draft or published), e.g. v1.0.0. Publishing a release also runs it.
+name: Build release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to attach the files to (e.g. v1.0.0)
+        required: true
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  build-mac:
+    runs-on: macos-15          # Apple Silicon (arm64)
+    env:
+      TAG: ${{ inputs.tag || github.event.release.tag_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - name: Install
+        working-directory: desktop
+        run: npm ci
+
+      - name: Build app, dmg and zip
+        working-directory: desktop
+        run: npm run release
+
+      - name: Checksums
+        working-directory: dist/release
+        run: shasum -a 256 *.dmg *.zip | tee SHA256SUMS.txt
+
+      - name: Attach to release ${{ env.TAG }}
+        run: gh release upload "$TAG" dist/release/*.dmg dist/release/*.zip dist/release/SHA256SUMS.txt --clobber --repo "$GITHUB_REPOSITORY"

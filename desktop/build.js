@@ -26,6 +26,9 @@ const ARCH = process.arch;
 
 function icns() {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cs-icon-'));
+  // use the committed icon.icns when present (CI machines can't always render the SVG)
+  const committed = path.join(HERE, 'icon.icns');
+  if (fs.existsSync(committed)) return { file: committed, tmp };
   const set = path.join(tmp, 'icon.iconset');
   fs.mkdirSync(set);
   execFileSync('qlmanage', ['-t', '-s', '1024', '-o', tmp, path.join(HERE, 'icon.svg')], { stdio: 'ignore' });
@@ -65,7 +68,7 @@ function icns() {
       overwrite: true,
       asar: true,
       prune: true,
-      ignore: [/^\/build\.js$/, /^\/icon\.svg$/, /^\/dist(\/|$)/],
+      ignore: [/^\/build\.js$/, /^\/icon\.svg$/, /^\/icon\.icns$/, /^\/dist(\/|$)/],
     });
     fs.renameSync(path.join(dir, 'Caption Studio.app'), APP);
     fs.rmSync(dir, { recursive: true, force: true });
