@@ -9,6 +9,7 @@
 Transcribe any video **on your own Mac** with OpenAI's Whisper model, fix the transcript beside the video,<br>
 and export **word-by-word animated captions** for YouTube Shorts, Instagram Reels and TikTok. No upload, no subscription.
 
+[![Download](https://img.shields.io/github/v/release/biplobsec21/ai-caption-studio?label=Download&color=ffd400)](https://github.com/biplobsec21/ai-caption-studio/releases/latest)
 [![macOS](https://img.shields.io/badge/macOS-Apple%20Silicon-black?logo=apple)](#requirements)
 [![Electron](https://img.shields.io/badge/Electron-45.3.2-47848F?logo=electron&logoColor=white)](#tech-stack)
 [![whisper.cpp](https://img.shields.io/badge/whisper.cpp-1.9.6-6e40c9)](https://github.com/ggml-org/whisper.cpp)
@@ -20,7 +21,7 @@ and export **word-by-word animated captions** for YouTube Shorts, Instagram Reel
 
 <sub>The same three demo clips exported with the app: English, Bangla and Arabic, each with its own highlight colour.</sub>
 
-**If this saves you time, please ⭐ star the repo.** It helps other creators find it.
+**[⬇ Download for Mac (Apple Silicon)](https://github.com/biplobsec21/ai-caption-studio/releases/latest)** · **If this saves you time, please ⭐ star the repo.** It helps other creators find it.
 
 </div>
 
@@ -30,7 +31,8 @@ and export **word-by-word animated captions** for YouTube Shorts, Instagram Reel
 
 - [Features](#features)
 - [Screenshots](#screenshots)
-- [Quick start (5 minutes)](#quick-start)
+- [Download and install](#download)
+- [Run from source](#quick-start)
 - [How to use the app](#how-to-use-the-app)
 - [Build a standalone .app](#build-a-standalone-app)
 - [Command-line tools](#command-line-tools)
@@ -67,8 +69,38 @@ and export **word-by-word animated captions** for YouTube Shorts, Instagram Reel
 
 <sub>Demo clips were made with macOS text-to-speech. The Bangla transcript was corrected in the editor before the screenshot, because the synthetic voice produced a few misspellings.</sub>
 
+<a id="download"></a>
+## Download and install
+
+The easiest way. You don't need Node.js or git.
+
+**1. Install [Homebrew](https://brew.sh)** (skip if you have it), then the two engines the app uses:
+
+```bash
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+```
+
+```bash
+brew install whisper.cpp ffmpeg-full
+```
+
+**2. Download** `AI-Caption-Studio-<version>-mac-arm64.dmg` from the **[latest release](https://github.com/biplobsec21/ai-caption-studio/releases/latest)**, open it, and drag **Caption Studio** into **Applications**.
+
+**3. Allow it to open (one time).** The app is free and open source but not notarized by Apple, so macOS blocks the first launch with *"Apple could not verify…"*. Either:
+
+- open **System Settings → Privacy & Security**, scroll down and click **Open Anyway** next to *Caption Studio*, or
+- run this once in Terminal:
+
+  ```bash
+  xattr -dr com.apple.quarantine "/Applications/Caption Studio.app"
+  ```
+
+**4. Open Caption Studio** and click **Download a model…** → **large-v3-turbo** (1.6 GB). Add **large-v3** (3.1 GB) for the best Bangla. Models and your projects are saved in `~/Documents/Caption Studio` (change it in **File → Change Workspace…**).
+
+> Prefer not to run a downloaded app? [Build it yourself](#quick-start) from the source code in a few commands.
+
 <a id="quick-start"></a>
-## Quick start (5 minutes)
+## Run from source
 
 **1. Install [Homebrew](https://brew.sh)** if you don't have it:
 
@@ -125,7 +157,9 @@ npm run package
 
 This creates `dist/Caption Studio.app` (about 250 MB). Models are **not** bundled: the app finds Homebrew's tools and uses the models in its **workspace** folder (this project by default; change it in **File → Change Workspace…**).
 
-> The build is signed ad hoc for your own Mac. It isn't notarized, so it's meant to be built on the Mac that uses it.
+`npm run release` makes the public build instead, in `dist/release/`: the `.app`, a `.dmg` and a `.zip`, with `~/Documents/Caption Studio` as the default workspace.
+
+> Builds are signed ad hoc, not notarized. One you build yourself opens without the Gatekeeper step.
 
 ## Command-line tools
 
@@ -199,7 +233,7 @@ Download them in the app (**File → Manage Models…**) or with `./transcribe.s
 
 ## Where your files go
 
-All data stays in the **workspace** folder (this project by default):
+All data stays in the **workspace** folder (`~/Documents/Caption Studio` for the downloaded app, the project folder when run from source):
 
 | Folder | Contents |
 |---|---|
@@ -212,6 +246,7 @@ All data stays in the **workspace** folder (this project by default):
 
 | Problem | Fix |
 |---|---|
+| *"Apple could not verify Caption Studio…"* | System Settings → Privacy & Security → **Open Anyway**, or `xattr -dr com.apple.quarantine "/Applications/Caption Studio.app"` |
 | "Missing: whisper-cli" | `brew install whisper.cpp` |
 | "Missing: ffmpeg-full" or export fails | `brew install ffmpeg-full` |
 | "Missing: a whisper model" | Click **Download a model…** on the start screen |

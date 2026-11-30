@@ -1,8 +1,14 @@
-// Build "Caption Studio.app" into ../dist.   Run: npm run package
+// Build "Caption Studio.app".
+//
+//   npm run package   personal build → ../dist/Caption Studio.app
+//                     (this project folder is the default workspace)
+//   npm run release   public build → ../dist/release/ (.app, .dmg, .zip)
+//                     (no local path inside; the workspace defaults to
+//                      ~/Documents/Caption Studio on the user's Mac)
 //
 // The app does not bundle whisper models (several GB) or the Homebrew tools;
 // it uses whisper-cli and ffmpeg-full from Homebrew and the models in its
-// workspace folder (this project by default, changeable from File menu).
+// workspace folder (changeable from the File menu).
 
 const { execFileSync } = require('child_process');
 const fs = require('fs');
@@ -12,8 +18,11 @@ const { packager } = require('@electron/packager');
 
 const HERE = __dirname;
 const PROJECT = path.resolve(HERE, '..');
-const OUT = path.join(PROJECT, 'dist');
+const RELEASE = process.argv.includes('--release');
+const OUT = RELEASE ? path.join(PROJECT, 'dist', 'release') : path.join(PROJECT, 'dist');
 const APP = path.join(OUT, 'Caption Studio.app');
+const VERSION = require('./package.json').version;
+const ARCH = process.arch;
 
 function icns() {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cs-icon-'));
@@ -34,9 +43,10 @@ function icns() {
   console.log('==> Making icon');
   const icon = icns();
 
-  // default workspace = this project (has models/, transcripts/, animated/)
+  // personal build: default workspace = this project (has models/, transcripts/, animated/)
   const baked = path.join(HERE, 'default-workspace.json');
-  fs.writeFileSync(baked, JSON.stringify({ workspace: PROJECT }));
+  fs.rmSync(baked, { force: true });
+  if (!RELEASE) fs.writeFileSync(baked, JSON.stringify({ workspace: PROJECT }));
 
   try {
     console.log('==> Packaging');
@@ -47,9 +57,9 @@ function icns() {
       executableName: 'Caption Studio',
       appBundleId: 'local.caption-studio',
       appCategoryType: 'public.app-category.video',
-      appVersion: require('./package.json').version,
+      appVersion: VERSION,
       platform: 'darwin',
-      arch: process.arch,
+      arch: ARCH,
       icon: icon.file,
       out: OUT,
       overwrite: true,
@@ -64,8 +74,25 @@ function icns() {
     console.log('==> Signing (ad-hoc)');
     execFileSync('codesign', ['--force', '--deep', '--sign', '-', APP], { stdio: 'inherit' });
     execFileSync('codesign', ['--verify', '--deep', '--strict', APP], { stdio: 'inherit' });
-
     console.log(`\nBuilt: ${APP}`);
+
+    if (RELEASE) {
+      const base = path.join(OUT, `AI-Caption-Studio-${VERSION}-mac-${ARCH}`);
+      // .zip: ditto keeps the bundle's symlinks and signature intact
+      console.log('==> Zipping');
+      fs.rmSync(`${base}.zip`, { force: true });
+      execFileSync('ditto', ['-c', '-k', '--sequesterRsrc', '--keepParent', APP, `${base}.zip`]);
+      // .dmg: the app plus an Applications shortcut to drag it onto
+      console.log('==> Making disk image');
+      const stage = fs.mkdtempSync(path.join(os.tmpdir(), 'cs-dmg-'));
+      execFileSync('ditto', [APP, path.join(stage, 'Caption Studio.app')]);
+      fs.symlinkSync('/Applications', path.join(stage, 'Applications'));
+      fs.rmSync(`${base}.dmg`, { force: true });
+      execFileSync('hdiutil', ['create', '-volname', 'AI Caption Studio', '-srcfolder', stage,
+                               '-format', 'UDZO', '-ov', `${base}.dmg`], { stdio: 'ignore' });
+      fs.rmSync(stage, { recursive: true, force: true });
+      console.log(`Release files:\n  ${base}.dmg\n  ${base}.zip`);
+    }
   } finally {
     fs.rmSync(baked, { force: true });
     fs.rmSync(icon.tmp, { recursive: true, force: true });
