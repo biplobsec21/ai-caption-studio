@@ -1,0 +1,39 @@
+{
+  "name": "caption-studio",
+  "productName": "Caption Studio",
+  "version": "1.0.0",
+  "description": "Transcribe clips, edit the transcript, and export videos with animated captions.",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "package": "node build.js"
+  },
+  "devDependencies": {
+    "electron": "45.3.2",
+    "@electron/packager": "20.3.0"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "author": "biplobsec21",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/biplobsec21/ai-caption-studio.git"
+  },
+  "keywords": [
+    "captions",
+    "subtitles",
+    "transcription",
+    "whisper",
+    "whisper.cpp",
+    "electron",
+    "macos",
+    "bangla",
+    "arabic",
+    "animated-captions",
+    "offline",
+    "speech-to-text"
+  ]
+}

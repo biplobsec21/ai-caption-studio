@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b2d36"/>
+      <stop offset="1" stop-color="#121317"/>
+    </linearGradient>
+    <linearGradient id="hl" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe14d"/>
+      <stop offset="1" stop-color="#ffc400"/>
+    </linearGradient>
+  </defs>
+  <!-- macOS icon grid: 824px rounded square centred in 1024 -->
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)"/>
+  <rect x="100.5" y="100.5" width="823" height="823" rx="184.5" fill="none" stroke="#ffffff" stroke-opacity=".08" stroke-width="2"/>
+  <!-- play button -->
+  <circle cx="512" cy="390" r="150" fill="#ffffff" fill-opacity=".08"/>
+  <path d="M470 312 L600 390 L470 468 Z" fill="#ffffff" stroke="#ffffff" stroke-width="24" stroke-linejoin="round"/>
+  <!-- caption: three words, the middle one highlighted and popped -->
+  <rect x="196" y="642" width="150" height="62" rx="31" fill="#ffffff" fill-opacity=".9"/>
+  <rect x="372" y="618" width="280" height="110" rx="55" fill="url(#hl)"/>
+  <rect x="678" y="642" width="150" height="62" rx="31" fill="#ffffff" fill-opacity=".9"/>
+  <rect x="296" y="756" width="432" height="44" rx="22" fill="#ffffff" fill-opacity=".35"/>
+</svg>

@@ -1,0 +1,25 @@
+# --- your media and generated files (never committed) ---
+# clip folders: keep the folders, ignore what you put in them
+arabic/*
+!arabic/.gitkeep
+bangla/*
+!bangla/.gitkeep
+international/*
+!international/.gitkeep
+
+# whisper models (GBs, downloaded by the app or ./transcribe.sh --setup)
+models/
+# transcripts, burned and animated videos
+transcripts/
+subtitled/
+animated/
+
+# --- build output ---
+dist/
+desktop/node_modules/
+desktop/default-workspace.json
+node_modules/
+
+# --- system ---
+.DS_Store
+*.log

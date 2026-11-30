@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; media-src file:; img-src 'self' data:">
+  <title>Caption Studio</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="logo">CC</span> Caption Studio</div>
+    <ol class="steps" id="steps">
+      <li data-step="1"><b>1</b> Select video</li>
+      <li data-step="2"><b>2</b> Transcribe</li>
+      <li data-step="3"><b>3</b> Edit</li>
+      <li data-step="4"><b>4</b> Animate &amp; export</li>
+    </ol>
+    <div class="actions">
+      <span class="status" id="saveStatus"></span>
+      <button class="btn" id="openBtn" title="Open video (⌘O)">Open video</button>
+      <button class="btn primary" id="exportBtn" disabled title="Export video with captions">Export video</button>
+    </div>
+  </header>
+
+  <!-- Step 1: nothing open -->
+  <main class="empty" id="empty">
+    <div class="drop" id="drop">
+      <div class="drop-icon">▶</div>
+      <h1>Select a video</h1>
+      <p>Drop a video or audio file here, or</p>
+      <button class="btn primary big" id="emptyOpenBtn">Choose file…</button>
+      <p class="hint">Bangla, Arabic, English and ~100 other languages. Runs offline.</p>
+      <p class="hint" id="toolWarn"></p>
+      <button class="btn hidden" id="getModelBtn">Download a model…</button>
+      <p class="hint ws">Workspace: <span id="workspace"></span> · <button class="link" id="changeWs">Change…</button></p>
+      <p class="hint ws">Models: <span id="modelCount"></span> · <button class="link" id="manageModels">Manage…</button></p>
+    </div>
+  </main>
+
+  <main class="work hidden" id="work">
+    <!-- left: transcript -->
+    <section class="panel transcript">
+      <div class="panel-head">
+        <div>
+          <h2>Transcript</h2>
+          <div class="meta" id="meta"></div>
+        </div>
+        <button class="btn small ghost hidden" id="retranscribeBtn">Re-transcribe</button>
+      </div>
+
+      <div class="start-card hidden" id="startCard">
+        <h3>Transcribe this clip</h3>
+        <p>Whisper detects the spoken language and writes the transcript in that language, with a timestamp for every word.</p>
+        <label>Language
+          <select id="langSel"></select>
+        </label>
+        <label>Model
+          <select id="modelSel"></select>
+        </label>
+        <p class="model-note" id="modelNote"></p>
+        <button class="btn primary big" id="transcribeBtn">Transcribe</button>
+        <button class="btn small ghost hidden" id="cancelStartBtn">Keep current transcript</button>
+      </div>
+
+      <div class="lines" id="lines"></div>
+      <div class="tips" id="tips">
+        <kbd>Enter</kbd> split line · <kbd>⌫</kbd> at start: join with above ·
+        <kbd>Space</kbd> play · <kbd>⌘Z</kbd> undo
+      </div>
+    </section>
+
+    <!-- right: video + caption style -->
+    <section class="panel preview">
+      <div class="stage" id="stage">
+        <div class="frame" id="frame">
+          <video id="video" preload="auto" playsinline></video>
+          <div class="audio-only hidden" id="audioOnly">♪ Audio only: exported with a black background</div>
+          <div class="cap-layer" id="capLayer"><div class="cap" id="cap" dir="auto"></div></div>
+        </div>
+      </div>
+
+      <div class="transport">
+        <button class="btn icon" id="playBtn" title="Play / pause (Space)">▶</button>
+        <span class="time" id="timeNow">0:00.0</span>
+        <input type="range" id="seek" min="0" max="1000" value="0">
+        <span class="time dim" id="timeTotal">0:00.0</span>
+      </div>
+
+      <div class="style-panel" id="stylePanel">
+        <div class="style-head">
+          <h2>Caption animation</h2>
+          <button class="btn small ghost" id="resetStyleBtn">Reset</button>
+        </div>
+        <div class="grid">
+          <div class="field half">
+            <span>Style</span>
+            <div class="seg" data-key="mode">
+              <button data-val="animated">Word pop</button>
+              <button data-val="plain">Plain lines</button>
+            </div>
+          </div>
+          <div class="field half">
+            <span>Position</span>
+            <div class="seg" data-key="position">
+              <button data-val="top">Top</button>
+              <button data-val="middle">Middle</button>
+              <button data-val="bottom">Bottom</button>
+            </div>
+          </div>
+          <div class="field anim">
+            <span>Words <output id="wordsOut"></output></span>
+            <input type="range" min="1" max="6" step="1" data-key="words">
+          </div>
+          <div class="field anim">
+            <span>Pop <output id="popOut"></output></span>
+            <input type="range" min="100" max="140" step="1" data-key="pop">
+          </div>
+          <div class="field">
+            <span>Size <output id="sizeOut"></output></span>
+            <input type="range" min="4" max="14" step="0.5" data-key="sizePct">
+          </div>
+          <div class="field">
+            <span>From edge <output id="marginOut"></output></span>
+            <input type="range" min="2" max="45" step="1" data-key="marginPct">
+          </div>
+          <div class="field half anim">
+            <span>Highlight</span>
+            <div class="swatches" id="swatches"></div>
+          </div>
+          <div class="field">
+            <span>Font</span>
+            <select data-key="font" id="fontSel"></select>
+          </div>
+          <div class="field">
+            <span>Text colour</span>
+            <input type="color" data-key="textColor">
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- progress -->
+  <div class="modal hidden" id="progress">
+    <div class="modal-box">
+      <h3 id="progStage">Working…</h3>
+      <div class="bar"><div id="progBar"></div></div>
+      <p class="dim" id="progNote"></p>
+      <button class="btn small ghost" id="cancelBtn">Cancel</button>
+    </div>
+  </div>
+
+  <!-- whisper models -->
+  <div class="modal hidden" id="modelsModal">
+    <div class="modal-box models-box">
+      <div class="models-head">
+        <h3>Whisper models</h3>
+        <button class="btn small ghost" id="closeModels">Done</button>
+      </div>
+      <p class="dim">Download once, then transcription runs offline. Saved in <span id="modelsDir"></span>.
+        A cancelled download picks up where it stopped.</p>
+      <div id="modelList"></div>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="captions.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>
